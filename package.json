@@ -14,7 +14,8 @@
         "build": "webpack --profile",
         "watch": "webpack -w",
         "test": "jasmine JASMINE_CONFIG_PATH=test/unit/jasmine.json",
-        "coverage": "nyc npm run test && nyc report --reporter=html"
+        "coverage": "nyc npm run test && nyc report --reporter=html",
+        "prepack": "npm run build"
     },
     "devDependencies": {
         "jasmine": "^2.5.2",
