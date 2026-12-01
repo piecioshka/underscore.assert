@@ -15,22 +15,44 @@
 'use strict';
 
 /**
- * Custom error constructor.
+ * Custom error constructor, a regular subclass of `Error`.
+ * Written in ES5 on purpose, so the webpack 1 bundle stays parseable.
  *
  * @constructor
  * @param {string} [message]
  */
 function AssertionError(message) {
-    var err = new Error(message);
-    var stack = err.stack || err.stacktrace || null;
+    if (!(this instanceof AssertionError)) {
+        return new AssertionError(message);
+    }
 
-    this.name = 'AssertionError';
-    this.message = (message || this.name);
-    this.stacktrace = stack;
+    this.message = (message || 'AssertionError');
+
+    if (typeof Error.captureStackTrace === 'function') {
+        // Stack starts with "AssertionError: <message>" and skips this frame.
+        Error.captureStackTrace(this, AssertionError);
+    } else {
+        var stack = new Error(this.message).stack;
+
+        if (stack) {
+            this.stack = stack.replace(/^Error/, this.name);
+        }
+    }
 }
 
-AssertionError.prototype = Error.prototype;
-AssertionError.prototype.constructor = AssertionError;
+// Own prototype object, so the global `Error.prototype` stays untouched.
+AssertionError.prototype = Object.create(Error.prototype, {
+    constructor: {
+        value: AssertionError,
+        writable: true,
+        configurable: true
+    },
+    name: {
+        value: 'AssertionError',
+        writable: true,
+        configurable: true
+    }
+});
 
 /**
  * Check first param for `true`.
