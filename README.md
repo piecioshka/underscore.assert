@@ -45,7 +45,7 @@ Instead of this:
 
 ```javascript
 function isUrl(url) {
-    if (typeof url === "string") {
+    if (typeof url !== "string") {
         throw new Error("URL should be a *string* value");
     }
 
@@ -53,7 +53,7 @@ function isUrl(url) {
 }
 ```
 
-... you can that:
+... you can write that:
 
 ```javascript
 function isUrl(url) {
